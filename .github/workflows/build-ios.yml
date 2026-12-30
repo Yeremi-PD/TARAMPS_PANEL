@@ -37,7 +37,6 @@ jobs:
           app_group = project.main_group['App'] || project.main_group.find_subpath('App', false)
           raise "App group not found" unless app_group
 
-          # Remove any previous/broken references
           ['TarampsVolumePlugin.swift', 'TarampsVolumePlugin.m'].each do |fname|
             app_group.files.select { |f| f.path == fname || (f.path && f.path.end_with?(fname)) }.each do |ref|
               ref.remove_from_project
@@ -65,15 +64,26 @@ jobs:
         working-directory: app_nativa/ios/App
         run: |
           xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos \
+            -derivedDataPath "$PWD/build" \
             CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO AD_HOC_CODE_SIGNING_ALLOWED=YES \
             build
 
       - name: Package IPA
         working-directory: app_nativa/ios/App
         run: |
+          rm -rf Payload TarampsPanel-iOS.ipa
+          APP_PATH="build/Build/Products/Release-iphoneos/App.app"
+          if [ ! -d "$APP_PATH" ]; then
+            APP_PATH="$(find build -maxdepth 4 -name "App.app" | head -n 1)"
+          fi
+          if [ -z "$APP_PATH" ] || [ ! -d "$APP_PATH" ]; then
+            echo "App.app not found"
+            exit 1
+          fi
           mkdir -p Payload
-          cp -R build/Release-iphoneos/App.app Payload/App.app
-          zip -r TarampsPanel-iOS.ipa Payload
+          cp -R "$APP_PATH" Payload/App.app
+          zip -qry TarampsPanel-iOS.ipa Payload
+          ls -lh TarampsPanel-iOS.ipa
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
