@@ -34,13 +34,24 @@ jobs:
           project_path = 'App.xcodeproj'
           project = Xcodeproj::Project.open(project_path)
           target = project.targets.find { |t| t.name == 'App' }
-          group = project.main_group.find_subpath('App', true)
-          files = ['App/TarampsVolumePlugin.swift', 'App/TarampsVolumePlugin.m']
-          files.each do |f|
-            unless group.files.any? { |file| file.path == File.basename(f) }
-              ref = group.new_file(f)
-              target.add_file_references([ref])
+          app_group = project.main_group['App'] || project.main_group.find_subpath('App', false)
+          raise "App group not found" unless app_group
+
+          # Remove any previous/broken references
+          ['TarampsVolumePlugin.swift', 'TarampsVolumePlugin.m'].each do |fname|
+            app_group.files.select { |f| f.path == fname || (f.path && f.path.end_with?(fname)) }.each do |ref|
+              ref.remove_from_project
             end
+            target.source_build_phase.files.select { |bf| bf.file_ref && bf.file_ref.path && bf.file_ref.path.end_with?(fname) }.each do |bf|
+              bf.remove_from_project
+            end
+          end
+
+          ['TarampsVolumePlugin.swift', 'TarampsVolumePlugin.m'].each do |fname|
+            raise "File not found: #{fname}" unless File.exist?(File.join('App', fname))
+            ref = app_group.new_file(fname)
+            target.add_file_references([ref])
+            raise "Invalid ref path: #{ref.real_path}" unless File.exist?(ref.real_path)
           end
           project.save
           RUBY
