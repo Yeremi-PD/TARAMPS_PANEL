@@ -1,0 +1,67 @@
+name: Deploy GitHub Pages
+
+# Publica la interfaz web estatica (app_nativa/www, la misma carpeta que usa
+# Capacitor como webDir) en GitHub Pages al hacer push a main.
+# Las rutas de index.html son relativas (./estilos.css, ./dsp-taramps.js),
+# asi funciona bajo el subpath del proyecto: /<repo>/ en Pages.
+# En iPhone se abre esa URL con la app Bluefy (Web Bluetooth); sin .ipa
+# ni Sideloadly. La version nativa Android/Capacitor no se toca.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Build static site
+        run: |
+          set -e
+          node --check app_nativa/www/dsp-taramps.js
+          rm -rf _site
+          mkdir -p _site
+          cp -R app_nativa/www/. _site/
+          touch _site/.nojekyll
+          test -f _site/index.html
+          test -f _site/estilos.css
+          test -f _site/dsp-taramps.js
+          # Las rutas deben ser relativas (./...), nunca absolutas (/...),
+          # para que carguen bien bajo https://<user>.github.io/<repo>/
+          if grep -Eq '(href|src)="/' _site/index.html; then
+            echo "ERROR: ruta absoluta encontrada en index.html; usa rutas relativas ./"
+            exit 1
+          fi
+          grep -Eq '(href|src)="\./' _site/index.html || {
+            echo "ERROR: se esperaban rutas relativas ./ en index.html"
+            exit 1
+          }
+          ls -la _site
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

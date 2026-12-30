@@ -43,6 +43,22 @@ const GATT_SERVICE_UUID = '00000000-cc7a-482a-984a-7f2ed5b3e58f'; // j16.a
 const TX_UUID = '00001122-8e22-4541-9d4c-21edae82ed19';            // j16.b (app -> DSP)
 const RX_UUID = '00001123-8e22-4541-9d4c-21edae82ed19';            // j16.c (DSP -> app)
 
+/* Deteccion de plataforma: app nativa Capacitor (Android/iOS) vs navegador web
+   (Bluefy en iPhone, Chrome/Edge, Safari). En navegador window.Capacitor no
+   existe o isNativePlatform() es false, y nunca debe lanzarse excepcion. */
+function isNativeCapacitorPlatform() {
+  try {
+    return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+  } catch (_) { return false; }
+}
+function getCapacitorPlugin(name) {
+  try {
+    const plugins = (window.Capacitor && window.Capacitor.Plugins) || window.CapacitorPlugins || null;
+    return (plugins && plugins[name]) || null;
+  } catch (_) { return null; }
+}
+function getCapacitorBluetoothLePlugin() { return getCapacitorPlugin('BluetoothLe'); }
+
 const EQ15_FREQS = [25, 40, 63, 100, 160, 250, 400, 630, 1000, 1600, 2500, 4000, 6300, 10000, 16000]; // q30.java:575
 const EQ7_GROUPS = [[0, 1, 2], [3, 4], [5, 6], [7, 8], [9, 10], [11, 12], [13, 14]];
 const EQ7_LABELS = ['50', '125', '315', '750', '2K', '6K', '16K'];
@@ -126,7 +142,7 @@ class WebBluetoothTransport extends BleTransport {
   get name() { return 'Web Bluetooth'; }
   async connect() {
     if (!navigator.bluetooth) {
-      throw new Error('Web Bluetooth no disponible: usa Chrome/Edge en HTTPS o localhost (Live Server sirve en http://127.0.0.1, tambien valido).');
+      throw new Error('Web Bluetooth no disponible: en iPhone abre esta pagina en la app Bluefy; en Android/PC usa Chrome/Edge en HTTPS o localhost (http://127.0.0.1 tambien es valido).');
     }
     const opts = this.wideScan
       ? { acceptAllDevices: true, optionalServices: [GATT_SERVICE_UUID] }
@@ -145,7 +161,21 @@ class WebBluetoothTransport extends BleTransport {
   }
   async writeText(text) {
     if (!this.tx) throw new Error('TX no disponible (sin conectar)');
-    await this.tx.writeValue(new TextEncoder().encode(text));
+    const data = new TextEncoder().encode(text);
+    // Mismo criterio que la app nativa (REPORTE: WRITE_TYPE_DEFAULT si la
+    // caracteristica soporta WRITE; si no, WRITE_TYPE_NO_RESPONSE). En Bluefy
+    // (Web Bluetooth en iOS) writeValue() puede no existir, por eso se prefieren
+    // las primitivas With/WithoutResponse y writeValue() queda como respaldo.
+    const props = this.tx.properties || {};
+    if (props.write && typeof this.tx.writeValueWithResponse === 'function') {
+      await this.tx.writeValueWithResponse(data);
+    } else if (props.writeWithoutResponse && typeof this.tx.writeValueWithoutResponse === 'function') {
+      await this.tx.writeValueWithoutResponse(data);
+    } else if (typeof this.tx.writeValue === 'function') {
+      await this.tx.writeValue(data);
+    } else {
+      throw new Error('TX sin metodo de escritura disponible en este navegador');
+    }
   }
   async disconnect() {
     try { if (this.rx) await this.rx.stopNotifications(); } catch (_) {}
@@ -154,13 +184,14 @@ class WebBluetoothTransport extends BleTransport {
   }
 }
 
-/* Futuro APK (Capacitor): enchufar @capacitor-community/bluetooth-le aqui.
-   Esqueleto listo; si el plugin no existe, connect() falla con mensaje claro
-   sin romper la web. */
+/* Transporte nativo (@capacitor-community/bluetooth-le): SOLO se usa cuando
+   Capacitor.isNativePlatform() es true (Android/iOS). Si el plugin no existe,
+   connect() falla con mensaje claro; en navegador ni se llega aqui porque
+   createBestTransport() usa WebBluetoothTransport. */
 class CapacitorBleTransport extends BleTransport {
   constructor(plugin) {
     super();
-    this.plugin = plugin || (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BluetoothLe) || null;
+    this.plugin = plugin || getCapacitorBluetoothLePlugin();
     this._id = null;
     this._notifListener = null;
   }
@@ -168,7 +199,8 @@ class CapacitorBleTransport extends BleTransport {
   async connect() {
     if (!this.plugin) throw new Error('Capacitor BLE aun no disponible: instala @capacitor-community/bluetooth-le.');
     await this.plugin.initialize();
-    const wide = !!($('chk-wide-scan') && $('chk-wide-scan').checked);
+    const wideEl = document.getElementById('chk-wide-scan');
+    const wide = !!(wideEl && wideEl.checked);
     const opts = wide
       ? { optionalServices: [GATT_SERVICE_UUID] }
       : { services: [SERVICE_UUID_SCAN] };
@@ -930,7 +962,10 @@ const TarampsDeviceVolume = {
   _pending: null,
   _lastSent: null,
   _plugin() {
-    try { return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TarampsVolume) || null; } catch (e) { return null; }
+    // En navegador (Bluefy/Chrome/Safari) no hay plugin nativo de volumen:
+    // se omite la llamada sin errores y get()/set() quedan en modo visual.
+    if (!isNativeCapacitorPlatform()) return null;
+    return getCapacitorPlugin('TarampsVolume');
   },
   async get() {
     const p = this._plugin();
@@ -1390,9 +1425,15 @@ document.addEventListener('DOMContentLoaded', () => {
   function createBestTransport() {
     const useMock = $('sw-mock') && $('sw-mock').checked;
     if (useMock) return new MockTransport();
-    const capBle = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BluetoothLe)
-      || (window.CapacitorPlugins && window.CapacitorPlugins.BluetoothLe);
-    if (capBle) return new CapacitorBleTransport(capBle);
+    // App nativa Capacitor (Android/iOS): plugin BluetoothLe, sin cambios.
+    if (isNativeCapacitorPlatform()) {
+      const capBle = getCapacitorBluetoothLePlugin();
+      if (capBle) return new CapacitorBleTransport(capBle);
+    }
+    // Navegador web (Bluefy en iPhone, Chrome/Edge, Safari): respaldo automatico
+    // con Web Bluetooth estandar, usando los mismos UUID del Taramps
+    // (SERVICE_UUID_SCAN/GATT_SERVICE_UUID/TX_UUID/RX_UUID) y las mismas
+    // lecturas por notificaciones y escrituras TX que el transporte nativo.
     return new WebBluetoothTransport({ wideScan: !!($('chk-wide-scan') && $('chk-wide-scan').checked) });
   }
   async function ensureBtAudioOn() {
@@ -1524,7 +1565,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (knobs.masterEq && !knobs.masterEq.isDragging) knobs.masterEq.setValue(v, true);
         const mvEl = $('value-master-eq'); if (mvEl) mvEl.textContent = String(v);
       }
-    });
+    }).catch(() => {});
   }
   const masterMount = $('knob-master-eq');
   if (masterMount) knobs.masterEq = createDspKnob(masterMount, {
@@ -1533,7 +1574,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const vol = Math.round(v);
       deviceVolume = vol;
       const mvEl = $('value-master-eq'); if (mvEl) mvEl.textContent = String(vol);
-      TarampsDeviceVolume.set(vol);
+      TarampsDeviceVolume.set(vol).catch(() => {});
     },
   });
   syncDeviceVolumeFromTablet();
@@ -1610,13 +1651,13 @@ document.addEventListener('DOMContentLoaded', () => {
       deviceVolume = 0;
       if (knobs.masterEq) knobs.masterEq.setValue(0, true);
       if ($('value-master-eq')) $('value-master-eq').textContent = '0';
-      await TarampsDeviceVolume.set(0);
+      await TarampsDeviceVolume.set(0).catch(() => {});
     } else {
       const restoreVol = (prevDeviceVol != null && prevDeviceVol > 0) ? prevDeviceVol : 50;
       deviceVolume = restoreVol;
       if (knobs.masterEq) knobs.masterEq.setValue(restoreVol, true);
       if ($('value-master-eq')) $('value-master-eq').textContent = String(Math.round(restoreVol));
-      await TarampsDeviceVolume.set(restoreVol);
+      await TarampsDeviceVolume.set(restoreVol).catch(() => {});
     }
 
     // 2) También silenciar / restaurar Master del DSP si está conectado
@@ -2799,5 +2840,6 @@ window.TarampsDSP = {
   TarampsDSPClient, WebBluetoothTransport, MockTransport, CapacitorBleTransport,
   FrameAssembler, parseFrame, normalizeFrame, FILTER_TYPE_LABELS,
   EQ15_FREQS, EQ7_GROUPS, EQ7_LABELS, SERVICE_UUID_SCAN, GATT_SERVICE_UUID, TX_UUID, RX_UUID,
+  isNativeCapacitorPlatform, getCapacitorPlugin, getCapacitorBluetoothLePlugin,
   clampMaster, clampVolCh, clampEqDb, clampDelay, clampFreq,
 };
