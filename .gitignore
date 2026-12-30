@@ -1,0 +1,8 @@
+*.apk
+_analisis_bt/
+_respaldo_apke/
+_tools/
+APKEditor/
+node_modules/
+**/build/
+ios/App/Pods/

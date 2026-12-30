@@ -1,0 +1,1688 @@
+/* ============================================================================
+   estilos.css — Taramps Pro (Tablet & Android WebView)
+   ============================================================================ */
+
+:root {
+  --chassis-1: #080b10;
+  --chassis-2: #121822;
+  --chassis-3: #18212f;
+  --line: #28364a;
+  --accent: #0ea5e9;
+  --accent-bright: #38bdf8;
+  --accent-glow: rgba(14, 165, 233, 0.45);
+  --danger: #ef4444;
+  --ok: #10b981;
+  --warn: #f59e0b;
+  --text: #e6eef8;
+  --text-dim: #8ba0b8;
+  --radius: 10px;
+  --font: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font);
+  color: var(--text);
+  background: radial-gradient(circle at top, #111b2a 0%, var(--chassis-1) 65%);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hidden { display: none !important; }
+
+/* Contenedor principal (adaptable a tablet y telefono) */
+.rack {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 10px 12px 118px;
+}
+
+/* Header con borde cian y logo con glow */
+.topbar {
+  background: linear-gradient(180deg, #161f2d 0%, var(--chassis-2) 100%);
+  border: 1px solid var(--line);
+  border-bottom: 2px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45), 0 1px 12px rgba(14, 165, 233, 0.18);
+}
+.brand-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.topbar .brand {
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: 1.8px;
+  color: #f0f9ff;
+  text-shadow: 0 0 12px rgba(56, 189, 248, 0.75);
+  white-space: nowrap;
+}
+.volt-badge {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--accent-bright);
+  background: #0a121d;
+  border: 1px solid #1e3a5f;
+  border-radius: 6px;
+  padding: 3px 7px;
+  white-space: nowrap;
+}
+.mini-leds { display: inline-flex; align-items: center; gap: 4px; }
+.btn-mini { padding: 5px 8px; font-size: 11px; }
+.btn-mini.on { background: var(--warn); border-color: #fbbf24; color: #111; }
+
+/* Graficas Canvas */
+.graph-card {
+  background: #090f18;
+  border: 1px solid #22344d;
+  border-radius: var(--radius);
+  padding: 6px;
+  margin-bottom: 10px;
+}
+.dsp-canvas {
+  display: block;
+  width: 100%;
+  height: 132px;
+}
+
+/* Botón MUTE compacto en barra EQ */
+.btn-mute-sm {
+  min-width: auto;
+  padding: 5px 9px;
+  font-size: 11px;
+  letter-spacing: 0.4px;
+}
+
+/* ---------- Barra Reproductora Pro Inferior (Media Dock) ---------- */
+.media-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 7px 14px 10px;
+  background: linear-gradient(180deg, rgba(16, 24, 38, 0.96) 0%, rgba(9, 13, 20, 0.98) 100%);
+  border-top: 1px solid rgba(56, 189, 248, 0.35);
+  box-shadow: 0 -8px 26px rgba(0, 0, 0, 0.7), 0 -1px 14px rgba(14, 165, 233, 0.16);
+  backdrop-filter: blur(14px);
+}
+.media-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.media-time {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 10px;
+  font-weight: 700;
+  color: #94a3b8;
+  min-width: 32px;
+  text-align: center;
+}
+.media-progress {
+  flex: 1;
+  height: 16px;
+  margin: 0;
+  cursor: pointer;
+}
+.media-main-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.media-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+.media-art, .media-art-fallback {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+.media-art-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #162438 0%, #0d1624 100%);
+  color: #38bdf8;
+  font-size: 20px;
+}
+.media-text {
+  min-width: 0;
+  flex: 1;
+}
+.media-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.media-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.media-app-badge {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(14, 165, 233, 0.22);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #7dd3fc;
+  flex-shrink: 0;
+}
+.media-artist {
+  font-size: 11px;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.media-next-up {
+  font-size: 10px;
+  color: #38bdf8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 1px;
+}
+.media-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.btn-media {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 30% 25%, #23344d 0%, #111b29 100%);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  color: #e2e8f0;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.btn-media svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+  display: block;
+}
+.btn-media:active {
+  transform: scale(0.92);
+}
+.btn-media.active {
+  border-color: #38bdf8;
+  color: #38bdf8;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+}
+.btn-media-play {
+  width: 48px;
+  height: 48px;
+  font-size: 17px;
+  background: linear-gradient(145deg, #38bdf8 0%, #0284c7 100%);
+  border: 1.5px solid #bae6fd;
+  color: #031525;
+  box-shadow: 0 0 18px rgba(14, 165, 233, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+.btn-media-play svg {
+  width: 22px;
+  height: 22px;
+}
+.btn-media-play.is-playing {
+  box-shadow: 0 0 22px rgba(56, 189, 248, 0.85), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+}
+.btn-media-sm {
+  width: 36px;
+  height: 36px;
+}
+.media-apps {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.btn-app {
+  padding: 6px 10px;
+  font-size: 11px;
+  border-radius: 8px;
+  font-weight: 700;
+}
+.btn-ytm {
+  background: rgba(239, 68, 68, 0.22);
+  border-color: #ef4444;
+  color: #fecaca;
+}
+.btn-yt {
+  background: rgba(220, 38, 38, 0.16);
+  border-color: #b91c1c;
+  color: #fca5a5;
+}
+.btn-perm {
+  background: rgba(245, 158, 11, 0.24);
+  border-color: #f59e0b;
+  color: #fde68a;
+}
+
+/* ---------- Panel Desplegable: Buscador + Cola + USB/Tablet ---------- */
+.media-drawer {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 106px;
+  max-width: 936px;
+  max-height: 52vh;
+  margin: 0 auto;
+  z-index: 910;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  background: rgba(11, 17, 27, 0.98);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 12px;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(14px);
+}
+.media-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.media-mode-switch, .media-drawer-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.btn-sm {
+  padding: 5px 9px;
+  font-size: 11px;
+}
+.media-search-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.media-search-input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  font-size: 12px;
+}
+.media-queue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+  max-height: 32vh;
+  padding-right: 2px;
+}
+.media-queue-empty {
+  text-align: center;
+  color: #8ba0b8;
+  font-size: 12px;
+  padding: 16px 8px;
+}
+.queue-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  background: #141e2e;
+  border: 1px solid #223249;
+  border-radius: 8px;
+  color: #e2e8f0;
+}
+.queue-item.active {
+  background: rgba(14, 165, 233, 0.22);
+  border-color: #38bdf8;
+}
+.qi-thumb, .qi-thumb-fb {
+  width: 46px;
+  height: 36px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid #2b3e58;
+  background: #0b1220;
+}
+.qi-thumb-fb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #38bdf8;
+  font-size: 15px;
+}
+.drawer-handle {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0 6px;
+  cursor: grab;
+  touch-action: none;
+}
+.drawer-handle span {
+  width: 44px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.5);
+}
+.knob-muted {
+  opacity: 0.38;
+  filter: grayscale(0.8);
+  transition: opacity 0.15s ease;
+}
+.queue-search-item {
+  cursor: pointer;
+}
+.qi-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.qi-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.qi-title {
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.qi-artist {
+  font-size: 10px;
+  color: #8ba0b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 600px) {
+  .media-drawer {
+    left: 6px;
+    right: 6px;
+    bottom: 132px;
+  }
+  .media-main-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .media-apps {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+/* Modo Candado (bloquea pestanas de ajuste fino) */
+body.drive-locked .tab-btn[data-tab="crossover"],
+body.drive-locked .tab-btn[data-tab="delay"],
+body.drive-locked .tab-btn[data-tab="limiter"] {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* Modo Noche */
+body.night-mode { filter: brightness(0.68) saturate(0.85); }
+
+/* Presets en tablet + Ajustes avanzados en tarjetas */
+.local-presets-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+.local-preset-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #0e1622;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.adv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+@media (max-width: 680px) {
+  .adv-grid { grid-template-columns: 1fr; }
+}
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Puntico LED de estado (Gris = sin conectar, Verde = conectado, Amarillo = conectando, Rojo = error) */
+.status-dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #64748b;
+  border: 1.5px solid #94a3b8;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
+  transition: background 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.status-dot.ok {
+  background: #10b981;
+  border-color: #6ee7b7;
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.9);
+}
+.status-dot.warn {
+  background: #f59e0b;
+  border-color: #fde68a;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.85);
+}
+.status-dot.err {
+  background: #ef4444;
+  border-color: #fca5a5;
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.95);
+}
+
+/* Botón de Ruedita (Configuración BLE / Info) */
+.btn-gear {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #1b2738;
+  border: 1px solid #354965;
+  color: #cbd5e1;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.15s ease, color 0.15s ease;
+}
+.btn-gear svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+.btn-gear.active, .btn-gear:active {
+  background: var(--accent);
+  border-color: var(--accent-bright);
+  color: #041320;
+  transform: rotate(45deg);
+}
+
+/* Pop-up Modal flotante para Conexión e Info DSP */
+.conn-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(4, 8, 15, 0.76);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.conn-modal {
+  width: 100%;
+  max-width: 440px;
+  background: linear-gradient(180deg, #162030 0%, #0e1520 100%);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.85), 0 0 20px rgba(14, 165, 233, 0.18);
+}
+.conn-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+}
+.conn-modal-title {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #bae6fd;
+}
+.modal-status-banner {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #0b111a;
+  border: 1px solid var(--line);
+  color: var(--text-dim);
+}
+.modal-status-banner.ok { color: #6ee7b7; border-color: var(--ok); background: rgba(16, 185, 129, 0.14); }
+.modal-status-banner.warn { color: #fde68a; border-color: var(--warn); background: rgba(245, 158, 11, 0.14); }
+.modal-status-banner.err { color: #fca5a5; border-color: var(--danger); background: rgba(239, 68, 68, 0.14); }
+.conn-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.chk-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--text-dim);
+  background: var(--chassis-3);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 5px 8px;
+}
+.inp-pwd { width: 72px; text-align: center; text-transform: uppercase; font-family: var(--mono); }
+
+/* OLED compacto */
+.oled {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #0a1019;
+  border: 1px solid #1e3a5f;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 11px;
+}
+.oled-main { display: flex; align-items: baseline; gap: 10px; }
+.oled-volt { font-family: var(--mono); font-size: 18px; font-weight: 800; color: var(--accent-bright); font-variant-numeric: tabular-nums; }
+.oled-sub { color: var(--text-dim); font-size: 11px; }
+.oled-leds { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.led-cluster { display: inline-flex; align-items: center; gap: 4px; color: var(--text-dim); font-weight: 600; }
+.led { width: 10px; height: 10px; border-radius: 50%; background: #263142; border: 1px solid #3f5068; }
+.led.on { background: var(--danger); border-color: #fca5a5; box-shadow: 0 0 8px var(--danger); }
+.oled-toggles { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* Pestanas divididas con colores diferenciados */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  background: var(--chassis-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 5px;
+  margin-bottom: 12px;
+}
+.tab-btn {
+  padding: 9px 6px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+.tab-btn.active { color: #05101a; box-shadow: 0 0 12px rgba(0, 0, 0, 0.4); }
+.tab-btn[data-tab="eq"].active { background: #0ea5e9; box-shadow: 0 0 12px rgba(14, 165, 233, 0.45); }
+.tab-btn[data-tab="principal"].active { background: #10b981; box-shadow: 0 0 12px rgba(16, 185, 129, 0.45); }
+.tab-btn[data-tab="crossover"].active { background: #f59e0b; box-shadow: 0 0 12px rgba(245, 158, 11, 0.45); }
+.tab-btn[data-tab="delay"].active { background: #8b5cf6; color: #fff; box-shadow: 0 0 12px rgba(139, 92, 246, 0.45); }
+.tab-btn[data-tab="limiter"].active { background: #f43f5e; color: #fff; box-shadow: 0 0 12px rgba(244, 63, 94, 0.45); }
+.tab-btn[data-tab="memorias"].active { background: #38bdf8; box-shadow: 0 0 12px rgba(56, 189, 248, 0.45); }
+
+/* Tarjetas */
+.card {
+  background: linear-gradient(180deg, #1b2535 0%, var(--chassis-3) 100%);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px;
+  min-width: 0;
+  overflow: hidden;
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.card-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* Botones, inputs y selects (sin desbordamiento) */
+button, .btn {
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  background: #223044;
+  border: 1px solid #354965;
+  border-radius: 7px;
+  padding: 7px 11px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  max-width: 100%;
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+.btn.active, .btn-primary {
+  background: var(--accent);
+  border-color: var(--accent-bright);
+  color: #041320;
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+.btn-ble.active { background: var(--accent); color: #041320; }
+.btn-danger { background: rgba(239, 68, 68, 0.18); border-color: var(--danger); color: #fecaca; }
+.btn-toggle.on { background: rgba(16, 185, 129, 0.22); border-color: var(--ok); color: #a7f3d0; }
+
+/* Boton MUTE compacto de ancho fijo (evita que se salga de la tarjeta) */
+.btn-mute {
+  min-width: 68px;
+  padding: 6px 10px;
+  text-align: center;
+  background: #1f2a3a;
+  border-color: #36475f;
+  color: #cbd5e1;
+}
+.btn-mute.on {
+  background: var(--danger);
+  border-color: #f87171;
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.65);
+}
+
+select, input[type="number"], input[type="text"] {
+  font-family: var(--font);
+  font-size: 12px;
+  color: var(--text);
+  background: #0f1621;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Cajas de valor monoespaciadas con ancho estable */
+.value-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 54px;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-bright);
+  background: #0b111a;
+  border: 1px solid #243852;
+  border-radius: 6px;
+  padding: 3px 8px;
+  flex-shrink: 0;
+}
+
+/* Fila unificada: Master + SUB (grandes) junto a las 7 bandas */
+.eq-unified-panel {
+  margin-bottom: 10px;
+  padding: 12px 10px;
+}
+.eq-unified-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.eq-main-knobs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 12px;
+  border-right: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.eq7-inline-panel {
+  flex: 1;
+  min-width: 0;
+}
+.knob-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+}
+.knob-fixed-label {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+  color: #bae6fd;
+}
+.knob-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+}
+.knob-readout { font-size: 14px; min-width: 54px; }
+
+.dsp-knob-mount {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.dsp-knob {
+  display: block;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Barra de herramientas EQ */
+.eq-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.eq-toolbar select { margin-left: auto; min-width: 120px; }
+
+/* EQ 7 Bandas (fila horizontal limpia sin desbordar) */
+.eq7-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  align-items: center;
+}
+.eq7-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.eq7-freq {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-dim);
+  letter-spacing: 0.5px;
+}
+.eq7-v {
+  min-width: 46px;
+  font-size: 11px;
+  padding: 2px 5px;
+}
+.eq7-mix {
+  font-size: 9px;
+  color: var(--warn);
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+/* EQ 15 Bandas (barras horizontales) */
+.eq15-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+}
+.eq15-row {
+  display: grid;
+  grid-template-columns: 38px 1fr 54px;
+  align-items: center;
+  gap: 8px;
+}
+.eq15-freq {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-dim);
+  text-align: right;
+}
+.eq15-slider-wrap { min-width: 0; }
+
+/* Sliders horizontales con pista cian degradada y pulgar glow */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+  margin: 0;
+  touch-action: pan-y;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 999px;
+  border: 1px solid #263952;
+  background: linear-gradient(
+    90deg,
+    #111b29 0%,
+    #111b29 var(--from, 0%),
+    #0284c7 var(--from, 0%),
+    #38bdf8 var(--to, 50%),
+    #111b29 var(--to, 50%),
+    #111b29 100%
+  );
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  margin-top: -8px;
+  background: radial-gradient(circle at 35% 35%, #e0f2fe 0%, #38bdf8 45%, #0284c7 100%);
+  border: 2px solid #f0f9ff;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.8), 0 2px 6px rgba(0, 0, 0, 0.65);
+}
+input[type="range"]::-moz-range-track {
+  height: 8px;
+  border-radius: 999px;
+  border: 1px solid #263952;
+  background: linear-gradient(
+    90deg,
+    #111b29 0%,
+    #111b29 var(--from, 0%),
+    #0284c7 var(--from, 0%),
+    #38bdf8 var(--to, 50%),
+    #111b29 var(--to, 50%),
+    #111b29 100%
+  );
+}
+input[type="range"]::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #e0f2fe 0%, #38bdf8 45%, #0284c7 100%);
+  border: 2px solid #f0f9ff;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.8), 0 2px 6px rgba(0, 0, 0, 0.65);
+}
+
+/* Escala -12 / 0 / +12 bajo los sliders */
+.range-scale {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--text-dim);
+  margin-top: -2px;
+  padding: 0 2px;
+  user-select: none;
+}
+.range-scale .zero { color: var(--accent-bright); font-weight: 700; }
+
+/* Canales y Master DSP */
+.master-dsp-bar { margin-bottom: 10px; }
+.master-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.master-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: #bae6fd;
+  white-space: nowrap;
+}
+.master-row input[type="range"] { flex: 1; min-width: 0; }
+
+.ch-controls {
+  display: grid;
+  grid-template-columns: auto 1fr 1fr;
+  gap: 6px;
+  margin-top: 8px;
+  align-items: center;
+}
+
+/* Selector de canales en Crossover / Delay / Limiter */
+.ch-selector {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+/* Etiquetas y filas auxiliares */
+.ctl-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-dim);
+  margin: 6px 0 2px;
+}
+.ctl-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.delay-readout { display: flex; align-items: center; gap: 8px; }
+.muted-note { font-size: 11px; color: var(--text-dim); }
+
+/* Paneles plegables (Parametrico, Generador, Avanzados) */
+.sub-panel { margin-top: 10px; }
+.sub-panel summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-bright);
+  user-select: none;
+  list-style: none;
+}
+.sub-panel summary::-webkit-details-marker { display: none; }
+.param-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+.param-box {
+  background: rgba(8, 12, 19, 0.45);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+}
+
+/* Memorias y Consola */
+.mem-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.mem-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+.mem-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #e0f2fe;
+  letter-spacing: 0.6px;
+}
+.mem-actions { display: flex; gap: 8px; width: 100%; justify-content: center; }
+.adv-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.console-wrap { display: flex; flex-direction: column; gap: 6px; }
+#console-log {
+  width: 100%;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: #7dd3fc;
+  background: #060a10;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px;
+  resize: vertical;
+}
+
+/* Responsivo para pantallas angostas */
+@media (max-width: 820px) {
+  .eq-unified-row { flex-direction: column; align-items: stretch; }
+  .eq-main-knobs {
+    justify-content: center;
+    padding-right: 0;
+    padding-bottom: 10px;
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+}
+@media (max-width: 720px) {
+  .tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .eq7-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .eq15-grid, .cards-grid, .param-grid, .mem-list { grid-template-columns: 1fr; }
+}
+@media (max-width: 420px) {
+  .eq7-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* ============================================================================
+   REDISEÑO COMPACTO: MENÚ 3 PUNTITOS, FLECHITA EQ, MUTE INLINE Y COLA INTEGRADA
+   ============================================================================ */
+
+.topbar {
+  padding: 7px 12px;
+  margin-bottom: 8px;
+}
+
+.section-pill {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(14, 165, 233, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #7dd3fc;
+  text-transform: uppercase;
+}
+
+/* Menú desplegable de 3 puntitos para cambiar sección */
+.nav-dots-wrap {
+  position: relative;
+}
+.tabs-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 1050;
+  min-width: 185px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 7px;
+  background: linear-gradient(180deg, #162233 0%, #0d1420 100%);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  border-radius: 11px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.85);
+}
+.tabs-dropdown .tab-btn {
+  text-align: left;
+  padding: 9px 12px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+
+/* Bloque unificado de 9 perillas bien arriba + flechita en esquina sobre 16K */
+.eq-unified-panel {
+  position: relative;
+  padding: 10px 10px 10px;
+  margin-bottom: 8px;
+  overflow: visible;
+}
+.eq-corner-toggle {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  z-index: 15;
+  width: 24px;
+  height: 20px;
+  padding: 0;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(24, 36, 54, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #7dd3fc;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.15s ease;
+}
+.eq-corner-toggle svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+  transition: transform 0.22s ease;
+}
+.eq-corner-toggle.open {
+  background: var(--accent);
+  color: #031525;
+}
+.eq-corner-toggle.open svg {
+  transform: rotate(180deg);
+}
+
+/* Cajón desplegable animado para 7B/15B y Presets Custom */
+.eq-options-drawer {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: max-height 0.24s ease, opacity 0.2s ease, margin-bottom 0.2s ease;
+  margin-bottom: 0;
+}
+.eq-options-drawer.open {
+  max-height: 76px;
+  opacity: 1;
+  margin-bottom: 8px;
+}
+.eq-options-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 32px 6px 8px;
+  background: rgba(9, 15, 24, 0.75);
+  border: 1px solid #243750;
+  border-radius: 8px;
+}
+.eq-mode-pills, .eq-preset-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Las 9 perillas siempre en una fila deslizable suave si la pantalla es angosta */
+.eq-unified-row {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+.eq-main-knobs {
+  border-right: 1px solid var(--line) !important;
+  border-bottom: none !important;
+  padding-right: 10px !important;
+  padding-bottom: 0 !important;
+}
+.eq7-inline-panel {
+  min-width: 520px;
+}
+.eq7-row {
+  display: grid !important;
+  grid-template-columns: repeat(7, minmax(68px, 1fr)) !important;
+}
+
+/* Cajita de número + botoncito pequeño de Mute del mismo alto exacto al lado */
+.knob-footer-inline {
+  display: inline-flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 4px;
+}
+.knob-footer-inline .value-box {
+  height: 24px;
+  min-width: 48px;
+  font-size: 13px;
+  padding: 0 6px;
+}
+.btn-mute-inline {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  padding: 0;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #182334;
+  border: 1px solid #2d425e;
+  color: #8ba0b8;
+  cursor: pointer;
+}
+.btn-mute-inline svg {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+}
+.btn-mute-inline.on {
+  background: var(--danger);
+  border-color: #fca5a5;
+  color: #fff;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.7);
+}
+
+/* Cola / Buscador integrado debajo del ecualizador */
+.media-inline-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+}
+.media-inline-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.media-source-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #0d1420;
+  padding: 3px;
+  border-radius: 9px;
+  border: 1px solid #22334a;
+}
+.source-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.source-tab.active {
+  background: #1a293d;
+  border-color: rgba(56, 189, 248, 0.5);
+  color: #f8fafc;
+  box-shadow: 0 0 10px rgba(14, 165, 233, 0.22);
+}
+.src-icon {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+.ytm-color { color: #ff2e55; }
+.usb-color { color: #38bdf8; }
+
+/* Barra de canciones "A continuación" */
+.up-next-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: rgba(14, 165, 233, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  font-size: 11px;
+  color: #bae6fd;
+}
+.up-next-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.btn-link-clear {
+  background: transparent;
+  border: none;
+  color: #fda4af;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 6px;
+  cursor: pointer;
+}
+
+.media-inline-card .media-queue-list {
+  max-height: 29vh;
+}
+
+/* Botón 3 puntitos en cada canción + menú contextual "Reproducir a continuación" */
+.qi-more-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  color: #94a3b8;
+}
+.qi-more-btn svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+.qi-icon-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #0e1724;
+  border: 1px solid #293c56;
+}
+.qi-icon-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.track-ctx-menu {
+  position: fixed;
+  z-index: 1200;
+  min-width: 210px;
+  background: #101927;
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  border-radius: 10px;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.85);
+}
+.ctx-menu-btn {
+  width: 100%;
+  text-align: left;
+  padding: 9px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  background: transparent;
+  border: none;
+  border-radius: 7px;
+  color: #f1f5f9;
+}
+.ctx-menu-btn:active, .ctx-menu-btn:hover {
+  background: rgba(14, 165, 233, 0.22);
+}
+
+/* Logos limpios en la barra reproductora inferior */
+.media-source-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.media-source-logo svg {
+  width: 17px;
+  height: 17px;
+  display: block;
+}
+.btn-icon-app {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #131d2b;
+  border: 1px solid #2b3e57;
+}
+.btn-icon-app svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+/* ============================================================================
+   AJUSTES FINALES: VOLTAJE GRANDE, MENÚ 3 PUNTITOS AMPLIADO, COLA FIJA E
+   ILUMINACIÓN DE APP ACTIVA (YOUTUBE MUSIC / YOUTUBE)
+   ============================================================================ */
+
+/* Voltímetro mucho más grande y legible en el Header */
+.volt-badge {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 20px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.6px;
+  color: #38bdf8;
+  background: linear-gradient(180deg, #07101b 0%, #0d1a2b 100%);
+  border: 1.5px solid rgba(56, 189, 248, 0.55);
+  border-radius: 8px;
+  padding: 4px 12px !important;
+  box-shadow: 0 0 14px rgba(14, 165, 233, 0.25), inset 0 1px 2px rgba(0, 0, 0, 0.7);
+  text-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+}
+
+/* Sección de funciones rápidas (ATT / LIBRE / NOCHE) dentro de los 3 puntitos */
+.tabs-dropdown {
+  min-width: 220px;
+}
+.dropdown-quick-title {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  color: #64748b;
+  padding: 3px 6px 2px;
+}
+.dropdown-quick-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  padding: 2px 4px 4px;
+}
+.dropdown-quick-row .btn-mini {
+  width: 100%;
+  text-align: center;
+  padding: 7px 4px;
+  font-size: 11px;
+}
+.dropdown-divider {
+  height: 1px;
+  background: rgba(148, 163, 184, 0.16);
+  margin: 4px 2px;
+}
+
+/* Panel de YouTube / USB siempre fijo en la pestaña EQ (sin flotación ni swipe) */
+#media-drawer.media-inline-card {
+  position: static !important;
+  transform: none !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  z-index: 1 !important;
+  box-shadow: none !important;
+}
+
+/* Botón de 3 puntitos al lado de cada canción bien claro y fácil de tocar */
+.qi-more-btn {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  border-radius: 8px;
+  background: rgba(14, 165, 233, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: #bae6fd;
+}
+.qi-more-btn:active {
+  background: var(--accent);
+  color: #031525;
+}
+
+/* Íconos de YouTube Music y YouTube: apagados en reposo, EN CLARO y brillantes cuando esa app suena */
+.btn-icon-app {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  opacity: 0.38;
+  filter: grayscale(0.45) brightness(0.8);
+  background: #0f1724;
+  border: 1.5px solid #223248;
+  transition: opacity 0.2s ease, filter 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.btn-icon-app.is-active-source {
+  opacity: 1;
+  filter: brightness(1.18) saturate(1.15);
+  background: #1a273b;
+  border-color: #f8fafc;
+  box-shadow: 0 0 16px rgba(255, 255, 255, 0.38), 0 0 22px rgba(255, 0, 51, 0.45);
+  transform: scale(1.05);
+}
+/* ============================================================================
+   LOGO BLUETOOTH + REM (GRIS / VERDE / ROJO) Y PÁGINA COMPLETA DE CONFIGURACIÓN
+   ============================================================================ */
+
+/* Chips de estado en Header: Bluetooth (icono) y REM (texto solo) */
+.btn-state-chip {
+  height: 32px;
+  min-width: 34px;
+  padding: 0 9px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+.btn-state-chip svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+  display: block;
+}
+.btn-rem-chip {
+  padding: 0 11px;
+}
+
+/* GRIS = Desconectado / Apagado */
+.btn-state-chip.state-off {
+  background: #1a2332;
+  border: 1.5px solid #475569;
+  color: #94a3b8;
+  box-shadow: none;
+}
+
+/* VERDE = Conectado / Encendido */
+.btn-state-chip.state-ok {
+  background: rgba(16, 185, 129, 0.22);
+  border: 1.5px solid #10b981;
+  color: #34d399;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.55);
+}
+
+/* ROJO = Error de conexión */
+.btn-state-chip.state-err {
+  background: rgba(239, 68, 68, 0.24);
+  border: 1.5px solid #ef4444;
+  color: #f87171;
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.65);
+}
+
+/* PÁGINA COMPLETA DE CONFIGURACIÓN (cubre toda la pantalla como otra vista) */
+.settings-page {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: radial-gradient(circle at top, #121e30 0%, #070a0f 70%);
+  overflow-y: auto;
+  padding: 14px 16px 40px;
+}
+.settings-page-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.settings-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: linear-gradient(180deg, #172233 0%, #101723 100%);
+  border: 1px solid var(--line);
+  border-bottom: 2px solid var(--accent);
+  border-radius: 12px;
+  padding: 12px 16px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+}
+.settings-page-title {
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 1.2px;
+  color: #e0f2fe;
+}
+.btn-back-page {
+  background: var(--accent);
+  border-color: var(--accent-bright);
+  color: #041320;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 8px 14px;
+  border-radius: 8px;
+}
+.settings-page-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.settings-block {
+  padding: 14px;
+}
+/* iOS safe areas */
+.topbar { padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
+#media-dock { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+.rack { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+
+@media (max-width: 430px) {
+  .topbar { flex-wrap: wrap; gap: 8px; }
+  .media-dock { flex-direction: column; gap: 8px; }
+  .dsp-knob-mount { transform: scale(0.9); }
+}

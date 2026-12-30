@@ -1,0 +1,71 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        working-directory: app_nativa
+        run: npm ci || npm install
+
+      - name: Sync iOS
+        working-directory: app_nativa
+        run: npx cap sync ios
+
+      - name: Add plugins to Xcode project
+        working-directory: app_nativa/ios/App
+        run: |
+          gem list xcodeproj >/dev/null 2>&1 || sudo gem install xcodeproj
+          ruby <<'RUBY'
+          require 'xcodeproj'
+          project_path = 'App.xcodeproj'
+          project = Xcodeproj::Project.open(project_path)
+          target = project.targets.find { |t| t.name == 'App' }
+          group = project.main_group.find_subpath('App', true)
+          files = ['App/TarampsVolumePlugin.swift', 'App/TarampsVolumePlugin.m']
+          files.each do |f|
+            unless group.files.any? { |file| file.path == File.basename(f) }
+              ref = group.new_file(f)
+              target.add_file_references([ref])
+            end
+          end
+          project.save
+          RUBY
+
+      - name: Pod install
+        working-directory: app_nativa/ios/App
+        run: |
+          if [ -f Podfile ]; then pod install; fi
+
+      - name: Build
+        working-directory: app_nativa/ios/App
+        run: |
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos \
+            CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            build
+
+      - name: Package IPA
+        working-directory: app_nativa/ios/App
+        run: |
+          mkdir -p Payload
+          cp -R build/Release-iphoneos/App.app Payload/App.app
+          zip -r TarampsPanel-iOS.ipa Payload
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TarampsPanel-iOS
+          path: app_nativa/ios/App/TarampsPanel-iOS.ipa

@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Taramps Pro</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <div class="rack">
+    <header class="topbar">
+      <div class="brand-wrap">
+        <span id="status-pill" class="sr-only"><span id="status-text">Sin conectar</span></span>
+        <div class="brand">TARAMPS PRO</div>
+        <span id="oled-volt" class="volt-badge">--.- V</span>
+        <div class="mini-leds" title="Clip IN / CH1-4">
+          <span id="led-clip-in" class="led"></span>
+          <span id="led-clip-1" class="led"></span>
+          <span id="led-clip-2" class="led"></span>
+          <span id="led-clip-3" class="led"></span>
+          <span id="led-clip-4" class="led"></span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <!-- Logo Bluetooth: Gris = desconectado, Verde = conectado, Rojo = error -->
+        <button type="button" id="btn-audio-classic" class="btn-state-chip state-off" title="Estado / Audio Bluetooth" aria-label="Bluetooth">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.71 7.71 12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71-4.3-4.29 4.3-4.29zM13 5.83l1.88 1.88L13 9.59V5.83zm1.88 10.46L13 18.17v-3.76l1.88 1.88z"/></svg>
+        </button>
+        <!-- REM: Solo dice REM (Gris = apagado, Verde = encendido, Rojo = error) -->
+        <button type="button" id="btn-remote-out" class="btn-state-chip btn-rem-chip state-off" title="Remote Out Amplificadores">REM</button>
+
+        <!-- Ruedita: Abre la PÁGINA COMPLETA de Configuración + Memorias -->
+        <button type="button" id="btn-toggle-conn" class="btn-gear" title="Configuración, Conexión y Memorias" aria-label="Configuración">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.63-.94l-.36-2.54A.49.49 0 0 0 13.9 2h-3.8a.49.49 0 0 0-.49.42l-.36 2.54c-.58.23-1.12.54-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.48a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.31.6.22l2.39-.96c.5.4 1.05.72 1.63.94l.36 2.54c.05.24.25.42.49.42h3.8c.24 0 .44-.18.49-.42l.36-2.54c.58-.23 1.13-.54 1.63-.94l2.39.96c.22.09.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>
+        </button>
+
+        <!-- Botón 3 puntitos: Secciones DSP + Modos Rápidos (ATT, LIBRE, NOCHE) -->
+        <div class="nav-dots-wrap">
+          <button type="button" id="btn-nav-dots" class="btn-gear" title="Menú y Secciones DSP" aria-label="Menú de secciones">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>
+          </button>
+          <nav id="tabs-dropdown" class="tabs-dropdown hidden">
+            <div class="dropdown-quick-title">FUNCIONES RÁPIDAS</div>
+            <div class="dropdown-quick-row">
+              <button type="button" id="btn-att" class="btn btn-mini" title="Atenuar volumen">ATT</button>
+              <button type="button" id="btn-lock-mode" class="btn btn-mini" title="Modo Candado">LIBRE</button>
+              <button type="button" id="btn-night-mode" class="btn btn-mini" title="Modo Noche">NOCHE</button>
+            </div>
+            <div class="dropdown-divider"></div>
+            <div class="dropdown-quick-title">SECCIONES DSP</div>
+            <button type="button" class="tab-btn active" data-tab="eq">ECUALIZADOR</button>
+            <button type="button" class="tab-btn" data-tab="principal">CANALES</button>
+            <button type="button" class="tab-btn" data-tab="crossover">CROSSOVER + PARAM</button>
+            <button type="button" class="tab-btn" data-tab="delay">DELAY</button>
+            <button type="button" class="tab-btn" data-tab="limiter">LIMITER</button>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <!-- POP-UP MODAL FLOTANTE DE CONEXIÓN E INFORMACIÓN DSP -->
+    <div id="conn-drawer" class="conn-modal-backdrop hidden">
+      <div class="conn-modal" role="dialog" aria-modal="true">
+        <div class="conn-modal-head">
+          <span class="conn-modal-title">CONEXIÓN E INFORMACIÓN DSP</span>
+          <button type="button" id="btn-close-conn-modal" class="btn btn-sm">✕</button>
+        </div>
+        <div id="modal-status-banner" class="modal-status-banner">Estado: Sin conectar</div>
+        <div class="conn-bar">
+          <label class="chk-pill"><input type="checkbox" id="sw-mock"> Modo Simulador (EQ Tablet)</label>
+          <label class="chk-pill"><input type="checkbox" id="chk-wide-scan"> Escaneo amplio</label>
+        </div>
+        <div class="conn-bar">
+          <input type="password" id="input-password" class="inp-pwd" value="1234" maxlength="4" placeholder="Clave" autocomplete="off">
+          <button type="button" id="btn-connect" class="btn btn-primary">Conectar DSP</button>
+          <button type="button" id="btn-login" class="btn hidden">Reintentar Clave</button>
+          <button type="button" id="btn-disconnect" class="btn btn-danger hidden">Desconectar</button>
+        </div>
+        <div class="oled">
+          <div class="oled-main">
+            <span class="oled-sub">Producto: <b id="oled-product">—</b> · Firmware: <b id="oled-firmware">—</b></span>
+          </div>
+          <span class="oled-meta hidden"><b id="oled-audio-classic">—</b> <b id="oled-remote">—</b></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ECUALIZADOR (ACTIVA POR DEFECTO — PEGADO ARRIBA) -->
+    <section id="tab-eq" class="tab-section">
+      <!-- Tarjeta principal de las 9 perillas con flechita arriba a la derecha (sobre 16K) -->
+      <div class="card eq-unified-panel">
+        <button type="button" id="btn-eq-options-toggle" class="eq-corner-toggle" title="Desplegar Bandas y Presets" aria-label="Opciones de Ecualizador">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
+        </button>
+
+        <!-- Panel desplegable suave (7 Bandas / 15 Bandas + Presets Custom) -->
+        <div id="eq-options-drawer" class="eq-options-drawer">
+          <div class="eq-options-inner">
+            <div class="eq-mode-pills">
+              <button type="button" id="btn-eq-mode-7" class="btn btn-sm active">7 Bandas</button>
+              <button type="button" id="btn-eq-mode-15" class="btn btn-sm">15 Bandas</button>
+            </div>
+            <div class="eq-preset-wrap">
+              <span class="muted-note">Preset:</span>
+              <select id="sel-preset-eq" title="Preset EQ">
+                <option value="255">Custom</option>
+                <option value="0">Flat</option>
+                <option value="1">Loudness</option>
+                <option value="2">Bass Boost</option>
+                <option value="3">Mid Bass</option>
+                <option value="4">Treble Boost</option>
+                <option value="5">Powerful</option>
+                <option value="6">Electronic</option>
+                <option value="7">Rock</option>
+                <option value="8">Hip Hop</option>
+                <option value="9">Pop</option>
+                <option value="10">Vocal</option>
+                <option value="11">Pancadao</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fila deslizable de las 9 perillas (MASTER + SUB + 7 Bandas) -->
+        <div class="eq-unified-row">
+          <div class="eq-main-knobs">
+            <div class="knob-card">
+              <div class="knob-fixed-label">MASTER</div>
+              <div id="knob-master-eq" class="dsp-knob-mount"></div>
+              <div class="knob-footer-inline">
+                <output id="value-master-eq" class="value-box knob-readout">50</output>
+                <button type="button" id="btn-master-mute" class="btn-mute-inline" title="Mute Master" aria-label="Mute Master">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.796 8.796 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="knob-card" id="card-sub">
+              <div class="knob-fixed-label">SUB</div>
+              <div id="knob-sub-eq" class="dsp-knob-mount"></div>
+              <div class="knob-footer-inline">
+                <output id="value-sub-eq" class="value-box knob-readout">0.0</output>
+                <button type="button" id="btn-sub-mute" class="btn-mute-inline" title="Mute Subwoofer" aria-label="Mute Subwoofer">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.796 8.796 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- EQ 7 Bandas al lado de Master y SUB -->
+          <div id="eq7-panel" class="eq7-inline-panel">
+            <div class="eq7-row">
+              <div class="eq7-col"><div class="eq7-freq">50</div><div id="eq7-knob-b0" class="dsp-knob-mount"></div><div class="value-box eq7-v" id="eq7-v0">0.0</div><span id="eq7-mix-b0" class="eq7-mix hidden">mix</span></div>
+              <div class="eq7-col"><div class="eq7-freq">125</div><div id="eq7-knob-b1" class="dsp-knob-mount"></div><div class="value-box eq7-v" id="eq7-v1">0.0</div><span id="eq7-mix-b1" class="eq7-mix hidden">mix</span></div>
+              <div class="eq7-col"><div class="eq7-freq">315</div><div id="eq7-knob-b2" class="dsp-knob-mount"></div><div class="value-box eq7-v" id="eq7-v2">0.0</div><span id="eq7-mix-b2" class="eq7-mix hidden">mix</span></div>
+              <div class="eq7-col"><div class="eq7-freq">750</div><div id="eq7-knob-b3" class="dsp-knob-mount"></div><div class="value-box eq7-v" id="eq7-v3">0.0</div><span id="eq7-mix-b3" class="eq7-mix hidden">mix</span></div>
+              <div class="eq7-col"><div class="eq7-freq">2K</div><div id="eq7-knob-b4" class="dsp-knob-mount"></div><div class="value-box eq7-v" id="eq7-v4">0.0</div><span id="eq7-mix-b4" class="eq7-mix hidden">mix</span></div>
+              <div class="eq7-col"><div class="eq7-freq">6K</div><div id="eq7-knob-b5" class="dsp-knob-mount"></div><div class="value-box eq7-v" id="eq7-v5">0.0</div><span id="eq7-mix-b5" class="eq7-mix hidden">mix</span></div>
+              <div class="eq7-col"><div class="eq7-freq">16K</div><div id="eq7-knob-b6" class="dsp-knob-mount"></div><div class="value-box eq7-v" id="eq7-v6">0.0</div><span id="eq7-mix-b6" class="eq7-mix hidden">mix</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EQ 15 Bandas desplegable (cuando eliges 15 Bandas en la flechita) -->
+      <div id="eq15-panel" class="card eq15-grid hidden">
+        <div class="eq15-row"><span class="eq15-freq">25</span><div class="eq15-slider-wrap"><input type="range" id="slider-eq15-b0" min="-12" max="12" step="0.1" value="0"></div><output id="eq15-v0" class="value-box">0.0</output></div>
+        <div class="eq15-row"><span class="eq15-freq">40</span><div class="eq15-slider-wrap"><input type="range" id="slider-eq15-b1" min="-12" max="12" step="0.1" value="0"></div><output id="eq15-v1" class="value-box">0.0</output></div>
+        <div class="eq15-row"><span class="eq15-freq">63</span><div class="eq15-slider-wrap"><input type="range" id="slider-eq15-b2" min="-12" max="12" step="0.1" value="0"></div><output id="eq15-v2" class="value-box">0.0</output></div>
+        <div class="eq15-row"><span class="eq15-freq">100</span><div class="eq15-slider-wrap"><input type="range" id="slider-eq15-b3" min="-12" max="12" step="0.1" value="0"></div><output id="eq15-v3" class="value-box">0.0</output></div>
+        <div class="eq15-row"><span class="eq15-freq">160</span><div class="eq15-slider-wrap"><input type="range" id="slider-eq15-b4" min="-12" max="12" step="0.1" value="0"></div><output id="eq15-v4" class="value-box">0.0</output></div>
+        <div class="eq15-row"><span class="eq15-freq">250</span><div class="eq15-slider-wrap"><input type="range" id="slider-eq15-b5" min="-12" max="12" step="0.1" value="0"></div><output id="eq15-v5" class="value-box">0.0</output></div>
+        <div class="eq15-row"><span class="eq15-freq">400</span><div class="eq15-slider-wrap"><input type="range" id="slider-eq15-b6" min="-12" max="12" step="0.1" value="0"></div><output id="eq15-v6" class="value-box">0.0</output></div>
+        <div class="eq15-row"><span class="eq15-freq">630</span><div class="eq15-slider-wrap"><input type="range" id="slider-eq15-b7" min="-12" max="12" step="0.1" value="0"></div><output id="eq15-v7" class="value-box">0.0</output></div>
+        <div class="eq15-row"><span class="eq15-freq">1K</span><div class="eq15-slider-wrap"><input type="range" id="slider-eq15-b8" min="-12" max="12" step="0.1" value="0"></div><output id="eq15-v8" class="value-box">0.0</output></div>
+        <div class="eq15-row"><span class="eq15-freq">1.6K</span><div class="eq15-slider-wrap"><input type="range" id="slider-eq15-b9" min="-12" max="12" step="0.1" value="0"></div><output id="eq15-v9" class="value-box">0.0</output></div>
+        <div class="eq15-row"><span class="eq15-freq">2.5K</span><div class="eq15-slider-wrap"><input type="range" id="slider-eq15-b10" min="-12" max="12" step="0.1" value="0"></div><output id="eq15-v10" class="value-box">0.0</output></div>
+        <div class="eq15-row"><span class="eq15-freq">4K</span><div class="eq15-slider-wrap"><input type="range" id="slider-eq15-b11" min="-12" max="12" step="0.1" value="0"></div><output id="eq15-v11" class="value-box">0.0</output></div>
+        <div class="eq15-row"><span class="eq15-freq">6.3K</span><div class="eq15-slider-wrap"><input type="range" id="slider-eq15-b12" min="-12" max="12" step="0.1" value="0"></div><output id="eq15-v12" class="value-box">0.0</output></div>
+        <div class="eq15-row"><span class="eq15-freq">10K</span><div class="eq15-slider-wrap"><input type="range" id="slider-eq15-b13" min="-12" max="12" step="0.1" value="0"></div><output id="eq15-v13" class="value-box">0.0</output></div>
+        <div class="eq15-row"><span class="eq15-freq">16K</span><div class="eq15-slider-wrap"><input type="range" id="slider-eq15-b14" min="-12" max="12" step="0.1" value="0"></div><output id="eq15-v14" class="value-box">0.0</output></div>
+      </div>
+
+      <!-- COLA Y BUSCADOR INTEGRADO DEBAJO DE LAS PERILLAS (YouTube Music + USB/Tablet) -->
+      <article id="media-drawer" class="card media-inline-card">
+        <div class="media-inline-head">
+          <div class="media-source-tabs">
+            <button type="button" id="btn-mode-ext" class="source-tab active" title="YouTube Music / YouTube">
+              <svg class="src-icon ytm-color" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 14.5c-2.49 0-4.5-2.01-4.5-4.5S9.51 7.5 12 7.5s4.5 2.01 4.5 4.5-2.01 4.5-4.5 4.5zm0-7.5c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3zm-1 1.5v3l2.5-1.5-2.5-1.5z"/></svg>
+              <span>YouTube</span>
+            </button>
+            <button type="button" id="btn-mode-local" class="source-tab" title="Memoria USB y Carpeta de la Tablet">
+              <svg class="src-icon usb-color" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 7v4h1v2h-3V5h2l-3-4-3 4h2v8H8v-2.07c.7-.37 1.2-1.08 1.2-1.93 0-1.21-.99-2.2-2.2-2.2S4.8 7.79 4.8 9c0 .85.5 1.56 1.2 1.93V13c0 1.11.89 2 2 2h3v3.05c-.71.37-1.2 1.1-1.2 1.95 0 1.22.99 2.2 2.2 2.2s2.2-.98 2.2-2.2c0-.85-.49-1.58-1.2-1.95V15h3c1.11 0 2-.89 2-2v-2h1V7h-4z"/></svg>
+              <span>USB</span>
+            </button>
+          </div>
+
+          <div class="media-drawer-actions">
+            <label id="lbl-pick-usb" class="btn btn-sm btn-primary hidden" title="Elegir carpeta USB o Tablet">
+              + Carpeta
+              <input type="file" id="input-usb-folder" webkitdirectory directory multiple accept="audio/*" class="hidden">
+            </label>
+            <label id="lbl-pick-files" class="btn btn-sm hidden" title="Elegir archivos de audio">
+              + Archivos
+              <input type="file" id="input-usb-files" multiple accept="audio/*" class="hidden">
+            </label>
+          </div>
+        </div>
+
+        <div class="media-search-row">
+          <input type="text" id="media-search-input" class="media-search-input" placeholder="Buscar canción o canal en YouTube Music...">
+          <button type="button" id="btn-media-search-go" class="btn btn-sm btn-primary">Buscar</button>
+          <button type="button" id="btn-media-search-clear" class="btn btn-sm hidden" title="Volver a la cola">Cola</button>
+        </div>
+
+        <!-- Lista prioritaria "A continuación" (aparece cuando agregas canciones para seguir) -->
+        <div id="up-next-bar" class="up-next-bar hidden">
+          <span class="up-next-label">A continuación (<b id="up-next-count">0</b>): <span id="up-next-preview"></span></span>
+          <button type="button" id="btn-up-next-clear" class="btn-link-clear">Limpiar</button>
+        </div>
+
+        <div id="media-queue-list" class="media-queue-list">
+          <div class="media-queue-empty">Escribe una canción arriba o mantén presionado un tema para ponerlo <b>A continuación</b>.</div>
+        </div>
+      </article>
+    </section>
+
+    <!-- PRINCIPAL / CANALES -->
+    <section id="tab-principal" class="tab-section hidden">
+      <div class="card master-dsp-bar">
+        <div class="master-row">
+          <span class="master-label">DSP MASTER</span>
+          <input type="range" id="slider-master" min="-80" max="0" step="0.1" value="-10">
+          <output id="value-master" class="value-box">-10.0</output>
+          <label class="chk-pill"><input type="checkbox" id="chk-link-12"> Link 1+2</label>
+          <label class="chk-pill"><input type="checkbox" id="chk-link-34"> Link 3+4</label>
+        </div>
+      </div>
+
+      <div class="cards-grid">
+        <article class="card" id="card-ch1">
+          <div class="card-head">
+            <span class="card-title">CANAL 1</span>
+            <output id="value-vol-ch1" class="value-box">0.0</output>
+          </div>
+          <input type="range" id="slider-vol-ch1" min="-45" max="15" step="0.1" value="0">
+          <div class="ch-controls">
+            <button type="button" id="btn-mute-ch1" class="btn btn-mute">MUTE</button>
+            <select id="sel-phase-ch1" title="Fase">
+              <option value="0">0°</option>
+              <option value="180">180°</option>
+            </select>
+            <select id="sel-routing-ch1" title="Ruteo">
+              <option value="a">A</option>
+              <option value="b">B</option>
+              <option value="a+b">A+B</option>
+            </select>
+          </div>
+        </article>
+        <article class="card" id="card-ch2">
+          <div class="card-head">
+            <span class="card-title">CANAL 2</span>
+            <output id="value-vol-ch2" class="value-box">0.0</output>
+          </div>
+          <input type="range" id="slider-vol-ch2" min="-45" max="15" step="0.1" value="0">
+          <div class="ch-controls">
+            <button type="button" id="btn-mute-ch2" class="btn btn-mute">MUTE</button>
+            <select id="sel-phase-ch2" title="Fase">
+              <option value="0">0°</option>
+              <option value="180">180°</option>
+            </select>
+            <select id="sel-routing-ch2" title="Ruteo">
+              <option value="a">A</option>
+              <option value="b">B</option>
+              <option value="a+b">A+B</option>
+            </select>
+          </div>
+        </article>
+        <article class="card" id="card-ch3">
+          <div class="card-head">
+            <span class="card-title">CANAL 3</span>
+            <output id="value-vol-ch3" class="value-box">0.0</output>
+          </div>
+          <input type="range" id="slider-vol-ch3" min="-45" max="15" step="0.1" value="0">
+          <div class="ch-controls">
+            <button type="button" id="btn-mute-ch3" class="btn btn-mute">MUTE</button>
+            <select id="sel-phase-ch3" title="Fase">
+              <option value="0">0°</option>
+              <option value="180">180°</option>
+            </select>
+            <select id="sel-routing-ch3" title="Ruteo">
+              <option value="a">A</option>
+              <option value="b">B</option>
+              <option value="a+b">A+B</option>
+            </select>
+          </div>
+        </article>
+        <article class="card" id="card-ch4">
+          <div class="card-head">
+            <span class="card-title">CANAL 4</span>
+            <output id="value-vol-ch4" class="value-box">0.0</output>
+          </div>
+          <input type="range" id="slider-vol-ch4" min="-45" max="15" step="0.1" value="0">
+          <div class="ch-controls">
+            <button type="button" id="btn-mute-ch4" class="btn btn-mute">MUTE</button>
+            <select id="sel-phase-ch4" title="Fase">
+              <option value="0">0°</option>
+              <option value="180">180°</option>
+            </select>
+            <select id="sel-routing-ch4" title="Ruteo">
+              <option value="a">A</option>
+              <option value="b">B</option>
+              <option value="a+b">A+B</option>
+            </select>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- CROSSOVER + EQ PARAMÉTRICO (ENTRADA / SALIDA JUNTOS AQUÍ) -->
+    <section id="tab-crossover" class="tab-section hidden">
+      <div class="ch-selector">
+        <button type="button" class="btn active" data-xch="0">CH1</button>
+        <button type="button" class="btn" data-xch="1">CH2</button>
+        <button type="button" class="btn" data-xch="2">CH3</button>
+        <button type="button" class="btn" data-xch="3">CH4</button>
+      </div>
+      <div class="graph-card"><canvas id="canvas-xover" class="dsp-canvas"></canvas></div>
+      <div class="cards-grid">
+        <article class="card">
+          <div class="card-head">
+            <span class="card-title">HPF (Pasa Altos)</span>
+            <select id="sel-hpf-filter" title="Pendiente HPF"></select>
+          </div>
+          <input type="range" id="slider-hpf-freq" min="0" max="1000" step="1" value="270">
+          <div class="ctl-inline">
+            <button type="button" class="btn btn-mini" data-step-target="num-hpf-freq" data-step-delta="-5">-5</button>
+            <input type="number" id="num-hpf-freq" value="80" min="10" max="22000">
+            <button type="button" class="btn btn-mini" data-step-target="num-hpf-freq" data-step-delta="5">+5</button>
+            <span class="muted-note">Hz</span>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-head">
+            <span class="card-title">LPF (Pasa Bajos)</span>
+            <select id="sel-lpf-filter" title="Pendiente LPF"></select>
+          </div>
+          <input type="range" id="slider-lpf-freq" min="0" max="1000" step="1" value="780">
+          <div class="ctl-inline">
+            <button type="button" class="btn btn-mini" data-step-target="num-lpf-freq" data-step-delta="-50">-50</button>
+            <input type="number" id="num-lpf-freq" value="4000" min="10" max="22000">
+            <button type="button" class="btn btn-mini" data-step-target="num-lpf-freq" data-step-delta="50">+50</button>
+            <span class="muted-note">Hz</span>
+          </div>
+        </article>
+      </div>
+
+      <!-- EQ Paramétrico Entrada / Salida movido aquí junto a Crossover -->
+      <article class="card sub-panel">
+        <div class="card-head">
+          <span class="card-title">EQ PARAMÉTRICO (ENTRADA Y SALIDA)</span>
+        </div>
+        <div class="param-grid">
+          <div class="param-box">
+            <div class="card-title">ENTRADA</div>
+            <label class="ctl-label">Ganancia <output id="value-eq-in-gain" class="value-box">0.0</output></label>
+            <input type="range" id="slider-eq-in-gain" min="-12" max="12" step="0.1" value="0">
+            <div class="ctl-inline">
+              <label class="ctl-label">Freq (Hz) <input type="number" id="num-eq-in-freq" value="1000"></label>
+            </div>
+            <label class="ctl-label">Factor Q <output id="value-eq-in-q" class="value-box">1.0</output></label>
+            <input type="range" id="slider-eq-in-q" min="0.1" max="10" step="0.1" value="1">
+          </div>
+          <div class="param-box">
+            <div class="card-title">SALIDA</div>
+            <div class="ctl-inline">
+              <select id="sel-eq-out-ch">
+                <option value="0">CH1</option>
+                <option value="1">CH2</option>
+                <option value="2">CH3</option>
+                <option value="3">CH4</option>
+              </select>
+              <label class="ctl-label">Freq (Hz) <input type="number" id="num-eq-out-freq" value="1000"></label>
+            </div>
+            <label class="ctl-label">Ganancia <output id="value-eq-out-gain" class="value-box">0.0</output></label>
+            <input type="range" id="slider-eq-out-gain" min="-12" max="12" step="0.1" value="0">
+            <label class="ctl-label">Factor Q <output id="value-eq-out-q" class="value-box">1.0</output></label>
+            <input type="range" id="slider-eq-out-q" min="0.1" max="10" step="0.1" value="1">
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- DELAY -->
+    <section id="tab-delay" class="tab-section hidden">
+      <div class="ch-selector">
+        <button type="button" class="btn active" data-xch="0">CH1</button>
+        <button type="button" class="btn" data-xch="1">CH2</button>
+        <button type="button" class="btn" data-xch="2">CH3</button>
+        <button type="button" class="btn" data-xch="3">CH4</button>
+      </div>
+      <div class="graph-card"><canvas id="canvas-delay" class="dsp-canvas"></canvas></div>
+      <article class="card">
+        <div class="card-head">
+          <span class="card-title">ALINEAMIENTO / DELAY (ms)</span>
+          <div class="delay-readout">
+            <output id="value-delay" class="value-box">0.0</output>
+            <span id="value-delay-cm" class="muted-note">(0.0 cm aprox.)</span>
+          </div>
+        </div>
+        <input type="range" id="slider-delay" min="0" max="275" step="0.5" value="0">
+        <div class="ctl-inline">
+          <label class="ctl-label">Distancia directa (cm):</label>
+          <input type="number" id="num-delay-cm" value="0" min="0" max="9432" step="1">
+          <button type="button" class="btn btn-mini" data-step-target="slider-delay" data-step-delta="-0.5">-0.5</button>
+          <button type="button" id="btn-mini btn" data-step-target="slider-delay" data-step-delta="0.5">+0.5</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- LIMITER -->
+    <section id="tab-limiter" class="tab-section hidden">
+      <div class="ch-selector">
+        <button type="button" class="btn active" data-xch="0">CH1</button>
+        <button type="button" class="btn" data-xch="1">CH2</button>
+        <button type="button" class="btn" data-xch="2">CH3</button>
+        <button type="button" class="btn" data-xch="3">CH4</button>
+      </div>
+      <div class="graph-card"><canvas id="canvas-limiter" class="dsp-canvas"></canvas></div>
+      <article class="card">
+        <div class="card-head">
+          <span class="card-title">LIMITER</span>
+          <select id="sel-limiter-auto">
+            <option value="0">Manual</option>
+            <option value="1">Auto</option>
+          </select>
+        </div>
+        <label class="ctl-label">Threshold <output id="value-limiter-threshold" class="value-box">-3.0</output></label>
+        <input type="range" id="slider-limiter-threshold" min="-45" max="15" step="0.1" value="-3">
+        <label class="ctl-label">Attack (ms) <output id="value-limiter-attack" class="value-box">10.0</output></label>
+        <input type="range" id="slider-limiter-attack" min="0" max="100" step="0.1" value="10">
+        <div class="ctl-inline">
+          <label class="ctl-label">Release (ms)</label>
+          <input type="number" id="num-limiter-release" value="100">
+        </div>
+      </article>
+
+      <details class="card sub-panel">
+        <summary>Generador de Audio / Sweep</summary>
+        <div class="param-grid">
+          <div class="param-box">
+            <div class="card-title">GENERADOR FIJO</div>
+            <label class="ctl-label">Ganancia <output id="value-gen-gain" class="value-box">0.0</output></label>
+            <input type="range" id="slider-gen-gain" min="-45" max="15" step="0.1" value="0">
+            <div class="ctl-inline">
+              <label class="ctl-label">Freq (Hz) <input type="number" id="num-gen-freq" value="1000"></label>
+              <label class="chk-pill"><input type="checkbox" id="sw-gen-on"> Gen ON</label>
+            </div>
+          </div>
+          <div class="param-box">
+            <div class="card-title">SWEEP</div>
+            <div class="ctl-inline">
+              <label class="ctl-label">Inicio <input type="number" id="num-sweep-freq-i" value="20"></label>
+              <label class="ctl-label">Fin <input type="number" id="num-sweep-freq-f" value="20000"></label>
+              <label class="ctl-label">Vel <input type="number" id="num-sweep-velocity" value="0"></label>
+            </div>
+            <label class="ctl-label">Ganancia <output id="value-sweep-gain" class="value-box">0.0</output></label>
+            <input type="range" id="slider-sweep-gain" min="-45" max="15" step="0.1" value="0">
+          </div>
+        </div>
+      </details>
+    </section>
+
+
+  </div>
+
+  <!-- Menú contextual flotante de los 3 puntitos de cada canción -->
+  <div id="track-ctx-menu" class="track-ctx-menu hidden">
+    <button type="button" id="btn-ctx-play-next" class="ctx-menu-btn">⏭ Poner a continuación</button>
+    <button type="button" id="btn-ctx-play-now" class="ctx-menu-btn">▶ Saltar a esta canción</button>
+  </div>
+
+  <!-- Reproductor de audio nativo oculto para USB / Memoria Tablet -->
+  <audio id="local-audio-player" preload="metadata"></audio>
+
+  <!-- BARRA REPRODUCTORA PRO INFERIOR (LIMPIA + ICONO ACTIVO ILUMINADO) -->
+  <footer id="media-dock" class="media-dock">
+    <div class="media-progress-row">
+      <span id="media-time-cur" class="media-time">0:00</span>
+      <input type="range" id="media-progress" class="media-progress" min="0" max="1000" step="100" value="0">
+      <span id="media-time-dur" class="media-time">0:00</span>
+    </div>
+
+    <div class="media-main-row">
+      <div class="media-info">
+        <img id="media-art" class="media-art hidden" alt="">
+        <div id="media-art-fallback" class="media-art-fallback">♪</div>
+        <div class="media-text">
+          <div class="media-title-row">
+            <span id="media-title" class="media-title">Sin reproducción</span>
+          </div>
+          <div id="media-artist" class="media-artist">Elige YouTube o USB arriba</div>
+          <div id="media-next-up" class="media-next-up hidden"></div>
+        </div>
+      </div>
+
+      <!-- Solo Anterior / Play-Pausa / Siguiente (quitados lista y botón circular) -->
+      <div class="media-controls">
+        <button type="button" id="btn-media-prev" class="btn-media" title="Anterior">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+        </button>
+        <button type="button" id="btn-media-play" class="btn-media btn-media-play" title="Play / Pausa">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <button type="button" id="btn-media-next" class="btn-media" title="Siguiente">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
+        </button>
+      </div>
+
+      <!-- Íconos oficiales: se ilumina en claro el que esté sonando actualmente -->
+      <div class="media-apps">
+        <button type="button" id="btn-open-ytm" class="btn-icon-app btn-ytm-icon" title="YouTube Music" aria-label="YouTube Music">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FF0033"/><circle cx="12" cy="12" r="5.3" fill="none" stroke="#fff" stroke-width="1.4"/><polygon points="10.4,9.3 15.1,12 10.4,14.7" fill="#fff"/></svg>
+        </button>
+        <button type="button" id="btn-open-yt" class="btn-icon-app btn-yt-icon" title="YouTube" aria-label="YouTube">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#FF0000" d="M21.58 7.19a2.51 2.51 0 0 0-1.77-1.77C18.25 5 12 5 12 5s-6.25 0-7.81.42a2.51 2.51 0 0 0-1.77 1.77C2 8.75 2 12 2 12s0 3.25.42 4.81a2.51 2.51 0 0 0 1.77 1.77C5.75 19 12 19 12 19s6.25 0 7.81-.42a2.51 2.51 0 0 0 1.77-1.77C22 15.25 22 12 22 12s0-3.25-.42-4.81z"/><polygon points="10,15 15.2,12 10,9" fill="#fff"/></svg>
+        </button>
+        <button type="button" id="btn-media-perm" class="btn-app btn-perm hidden">Activar</button>
+      </div>
+    </div>
+  </footer>
+
+  <script src="dsp-taramps.js"></script>
+</body>
+</html>
